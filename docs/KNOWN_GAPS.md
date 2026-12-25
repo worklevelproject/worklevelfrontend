@@ -23,7 +23,7 @@ checkOutTime, checkOut, workMinutes, status`를 준다.
 - `/staff/me`: "최근 근무" 목록을 이 API 기반으로 바꿔 실제 체크인/아웃 시각·근무시간을 보여준다.
 
 (옛 제안이었던 "work-requests/mine에 필드 추가" 대신 별도 엔드포인트로 해결됨 — 목록형이라
-`lib/utils/pagedList.js` 페이징 패턴을 그대로 적용.)
+`lib/core/util/pagedList.svelte.js` 페이징 패턴을 그대로 적용.)
 
 ## 2-1. (해결됨, 2026-09-15) 되는 시간 제출률을 "다음 주" 기준으로 볼 수 없던 문제
 
@@ -59,7 +59,7 @@ checkOutTime, checkOut, workMinutes, status`를 준다.
 `approved===true`, 만료(`exp`)까지 확인한다 — 백엔드 `CdnTokenSigner`가 발급하는 토큰 형태와
 정확히 대응된다(같은 서명 시크릿을 공유해야 함: 백엔드 `CDN_SIGN_SECRET` = Worker의 서명 키).
 
-`lib/api/s3file.js`에 `CDN_BASE_URL`(env `CDN_BASE_URL`)과 `loadProtectedImages(s3FileIds)`를
+`lib/core/network/s3file.js`에 `CDN_BASE_URL`(env `CDN_BASE_URL`)과 `loadProtectedImages(s3FileIds)`를
 추가했다 — `protected-access`로 파일별 `{key, token}`을 받은 뒤 `${CDN_BASE_URL}/${key}`를 커스텀
 헤더 `token`으로 fetch해 blob object URL로 바꿔준다(`<img src>`에 커스텀 헤더를 직접 못 걸어서
 fetch가 필요함 — 다 쓰면 `URL.revokeObjectURL`로 정리).
@@ -71,14 +71,14 @@ fetch가 필요함 — 다 쓰면 `URL.revokeObjectURL`로 정리).
   `uploadFile(file, 'PROTECTED')`(계약서 등록과 같은 presign 업로드 패턴)로 올린 뒤
   `thumbnailS3FileId`를 `createManualItem`/`updateManualItem` 요청에 실어 보낸다(파일을 새로 안
   고르면 필드를 생략해 기존 썸네일 유지 — `ManualItemService.updateManualItem`이 null을 "안 바꿈"
-  으로 처리). 표시는 공용 `lib/components/ProtectedThumb.svelte`(id 없으면 `CupIcon` 색상 아이콘
+  으로 처리). 표시는 공용 `lib/feat/global/ProtectedThumb.svelte`(id 없으면 `CupIcon` 색상 아이콘
   폴백)로 통일해 점주 레시피 목록/편집·직원 레시피 목록/상세 4곳 모두에 적용.
 
 ## 5. (오기 정정) 매장 정보 수정 API는 이미 있다
 
 이전 작성분에 "매장 정보 수정 API가 없다"고 적혀 있었는데 확인해보니 사실이 아니다 —
 `PATCH /stores/{storeId}/owner/config`(`UpdateStoreConfigRequest`: name/address/tel)가
-`StoreController`에 이미 있고, `lib/api/store.js`의 `getStoreConfig`/`updateStoreConfig`로 프론트도
+`StoreController`에 이미 있고, `lib/feat/store/data/storeApi.js`의 `getStoreConfig`/`updateStoreConfig`로 프론트도
 이미 연결돼 있다(`owner/settings` 화면의 "매장 정보" 탭이 그 API를 그대로 씀 — 읽기 전용이 아님).
 소스 대조 없이 옛 메모를 그대로 옮겨적은 게 원인으로 보인다 — 실제 공백이 아니므로 항목 삭제.
 
@@ -96,7 +96,7 @@ fetch가 필요함 — 다 쓰면 `URL.revokeObjectURL`로 정리).
 (`Provider.TEST`)뿐인데 `GET /stores/{storeId}/employees`에 그 표식이 없어, 처음엔 alias가
 `테스트직원`으로 시작하는지로 가려냈다(테스트 멤버가 alias를 바꾸면 사라지는 문제가 있었다).
 백엔드가 `EmployeeSummaryResponse`에 `testMember: boolean`을 추가해(`757cf82`, `feat/accountUtility`)
-해결됐고, 프론트(`lib/stores/testMembers.js`)는 이제 `testMember === true`인 직원만 후보로 쓴다.
+해결됐고, 프론트(`lib/feat/shell/presentation/state/testMembers.js`)는 이제 `testMember === true`인 직원만 후보로 쓴다.
 이 필드가 master에 배포되기 전에는 후보 목록이 비어 보이니 백엔드 배포 순서에 유의. 예전에 만든
 매장은 테스트 멤버 자체가 없을 수 있다(마이그레이션 여부는 백엔드 확인 필요).
 

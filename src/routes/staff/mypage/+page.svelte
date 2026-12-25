@@ -1,7 +1,5 @@
 <script>
-	import MyPassportSection from '$lib/components/MyPassportSection.svelte';
+	import StaffMyPageScreen from '$lib/feat/passport/presentation/screen/StaffMyPageScreen.svelte';
 </script>
 
-<svelte:head><title>마이페이지 · WORKLEVEL</title></svelte:head>
-
-<MyPassportSection />
+<StaffMyPageScreen />

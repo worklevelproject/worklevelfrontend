@@ -34,7 +34,7 @@ Task/Notice/HandOver/Alarm/Work/WorkRequest/ManualItem/직원 통계(EmployeeSta
 ```
 
 `search`는 그 호출에 실제 적용된 필터 값을 그대로 돌려준다(필터가 없으면 `search`는 의미 없는
-값/생략). `hasNext = offset + content.length < totalCount`. 프론트는 `lib/utils/pagedList.js` 공용
+값/생략). `hasNext = offset + content.length < totalCount`. 프론트는 `lib/core/util/pagedList.svelte.js` 공용
 헬퍼로 `{offset, items, hasNext}` 상태를 관리하고, 목록 하단에 "더보기" 버튼을 둬서 `hasNext`일 때만
 노출한다(무한스크롤·페이지번호 아님 — 소규모 매장 도구 특성상 대부분 첫 페이지 안에서 끝남). 이
 문서의 각 API 행에서는 페이징 여부를 반복해서 적지 않는다. `owner/employees/stats`는 실질적으로
@@ -45,9 +45,9 @@ Task/Notice/HandOver/Alarm/Work/WorkRequest/ManualItem/직원 통계(EmployeeSta
 
 | 화면 | 상태 | 연동 API | 차이 |
 |---|---|---|---|
-| 로그인 | ✅ | `GET /oauth2/authorization/kakao` → 카카오 → `/login/oauth2/code/kakao`, `GET /oauth2/authorization/google` → 구글 → `/login/oauth2/code/google` | 백엔드에 구글 OAuth가 새로 생겨 카카오 버튼 아래 구글 버튼을 추가했다(`src/lib/api/auth.js`의 `goToGoogleLogin`). 구글은 로그인마다 동의 화면을 다시 띄워 refresh token을 갱신하지만, 프론트 입장에서는 카카오와 흐름이 동일(콜백에 accessToken 쿼리스트링)해서 별도 처리 없음 |
+| 로그인 | ✅ | `GET /oauth2/authorization/kakao` → 카카오 → `/login/oauth2/code/kakao`, `GET /oauth2/authorization/google` → 구글 → `/login/oauth2/code/google` | 백엔드에 구글 OAuth가 새로 생겨 카카오 버튼 아래 구글 버튼을 추가했다(`src/lib/feat/auth/data/authApi.js`의 `goToGoogleLogin`). 구글은 로그인마다 동의 화면을 다시 띄워 refresh token을 갱신하지만, 프론트 입장에서는 카카오와 흐름이 동일(콜백에 accessToken 쿼리스트링)해서 별도 처리 없음 |
 | 시작 화면(매장 고르기·참여·만들기) | ✅ | `GET /stores/me/tickets`, `POST /stores/join`, `POST /stores` | 왼쪽 검은 소개 패널 없이 한 화면에 "내 매장 / 초대 코드로 참여(직원) / 매장 만들기(점주)"를 둔다. 사이드바 WORKLEVEL 로고를 누르면 이 화면으로 온다. 매장을 만들면 테스트 멤버 5명이 함께 생긴다. 직원 가입은 초대 코드로만 한다 |
-| 테스트 멤버로 보기(신규) | ✅ | `GET .../employees`(목록), 이후 `/owner`가 아닌 모든 `/stores/{id}/**` 요청에 `X-Acting-Ticket-Id: {테스트 멤버 ticketId}` 헤더 | 이 프론트는 점주 혼자 쓰는 테스트 도구라 **직원 가입 경로(초대코드 참여, 초대코드 보기)는 없앴고**, 개인 직원 화면(`/staff/*`)은 점주가 테스트 멤버(`테스트직원1~5`, `Provider.TEST`)로 대리 접근해 보는 용도로만 쓴다. 사이드바 상단 "보는 사람" 칩(`ViewSwitcher`)에서 `점주 (나)` / 테스트직원N을 한 번 클릭으로 오가고, 이때 같은 종류의 화면으로 이동한다(근무표↔근무표, 공지↔공지, 급여↔내 급여 등 — `lib/utils/viewMap.js`). 멤버가 바뀌면 화면을 새로 마운트해 그 사람 기준으로 다시 불러온다. 대리 접근 중엔 상단에 "점주로 돌아가기" 배너, 계정 탈퇴는 숨김(`/members/me`엔 헤더가 안 붙어 점주 본인 계정이 지워지므로). 헤더는 `lib/api/acting.js`가 관리해 `client.js`가 자동으로 붙이며(점주 경로 `/owner/`엔 붙이면 400이라 제외) 탭 단위 sessionStorage에 저장. 직원 목록 응답의 `testMember: true`로 가려낸다(`KNOWN_GAPS.md` #5) |
+| 테스트 멤버로 보기(신규) | ✅ | `GET .../employees`(목록), 이후 `/owner`가 아닌 모든 `/stores/{id}/**` 요청에 `X-Acting-Ticket-Id: {테스트 멤버 ticketId}` 헤더 | 이 프론트는 점주 혼자 쓰는 테스트 도구라 **직원 가입 경로(초대코드 참여, 초대코드 보기)는 없앴고**, 개인 직원 화면(`/staff/*`)은 점주가 테스트 멤버(`테스트직원1~5`, `Provider.TEST`)로 대리 접근해 보는 용도로만 쓴다. 사이드바 상단 "보는 사람" 칩(`ViewSwitcher`)에서 `점주 (나)` / 테스트직원N을 한 번 클릭으로 오가고, 이때 같은 종류의 화면으로 이동한다(근무표↔근무표, 공지↔공지, 급여↔내 급여 등 — `lib/feat/shell/util/viewMap.js`). 멤버가 바뀌면 화면을 새로 마운트해 그 사람 기준으로 다시 불러온다. 대리 접근 중엔 상단에 "점주로 돌아가기" 배너, 계정 탈퇴는 숨김(`/members/me`엔 헤더가 안 붙어 점주 본인 계정이 지워지므로). 헤더는 `lib/core/network/acting.js`가 관리해 `client.js`가 자동으로 붙이며(점주 경로 `/owner/`엔 붙이면 400이라 제외) 탭 단위 sessionStorage에 저장. 직원 목록 응답의 `testMember: true`로 가려낸다(`KNOWN_GAPS.md` #5) |
 
 ## 점주 화면 (`/owner/*`) — v8 4메뉴 구조
 
@@ -58,7 +58,7 @@ Task/Notice/HandOver/Alarm/Work/WorkRequest/ManualItem/직원 통계(EmployeeSta
 
 | 화면 | 상태 | 연동 API | 차이 |
 |---|---|---|---|
-| 오늘 | ✅ | `GET .../owner/dashboard/attendance`, `GET .../owner/work-assignments/attendance-corrections`, `GET .../owner/employees/stats`, `GET .../notices`, `GET .../hand-overs`, | 매출 카드만 🧪 목업(`lib/stores/mock.js`, 매출 도메인 없음). 공지·마감 노트는 실제 API. 이번 달 급여 예상 카드는 뺐다(피드백) |
+| 오늘 | ✅ | `GET .../owner/dashboard/attendance`, `GET .../owner/work-assignments/attendance-corrections`, `GET .../owner/employees/stats`, `GET .../notices`, `GET .../hand-overs`, | 매출 카드만 🧪 목업(`lib/core/mock/mock.js`, 매출 도메인 없음). 공지·마감 노트는 실제 API. 이번 달 급여 예상 카드는 뺐다(피드백) |
 | ㄴ 다음 주 근무표 상태 카드(신규) | ✅ | `GET .../owner/works/weekly`(다음 주 월요일 기준 호출) | 신규 API 없이 기존 근무표 조회 재사용. 근무가 0건이면 "비어 있어요", 있으면 건수만 표시(누르면 근무표로 이동)(수락 대기 상태는 백엔드에서 사라짐) |
 | ㄴ 되는 시간 제출률 배너 | ⛔(제거) | — | 백엔드가 직원 되는 시간 API를 삭제해(`4be1f33`) 배너도 제거. "거절된 근무" 알림 카드도 수락/거절 프로세스와 함께 제거 |
 
@@ -66,7 +66,7 @@ Task/Notice/HandOver/Alarm/Work/WorkRequest/ManualItem/직원 통계(EmployeeSta
 
 | 화면 | 상태 | 연동 API | 차이 |
 |---|---|---|---|
-| 근무표 | ✅ | `GET .../owner/works/weekly`, `POST .../owner/works`, `PATCH/DELETE .../owner/works/{id}`, `POST/PATCH/DELETE .../owner/work-series` | 주간 보드뷰만. 헤더는 지난주/다음 주와 "근무 넣기". 날짜 법정공휴일은 빨갛게 표시하고, 날짜 아래에 기본 근무 요일 직원을 보여준다. **근무 넣기**: 요일(여러 개) → 시간 → 직원 → 반복(이번 주만 / 매주 반복 + 종료일). 시간대는 고르지 않는다. 매장 운영 시간대(평일 / 주말·공휴일)와 비교해 요청 `timeType`을 정한다(닫는 시각까지 = CLOSE, 여는 시각부터 = OPEN, 12시 이후 = AFTERNOON, 그 밖 = NORMAL). 서버는 CLOSE인지만 봐서 `closing`으로 저장한다(`lib/utils/storeHours.js`). 매주 반복은 반복 근무 규칙(`work-series`)으로 만든다. 서버가 4주 치를 먼저 만들고 스케줄러가 이어 채운다. 평일/주말 차이로 마감 여부가 갈리는 요일 조합이면 규칙을 나눠 만든다. **근무 상세**: 시간 변경(`PATCH .../works/{id}`의 startTime/endTime, 참여자에게 변경 알림), 참여자 변경, 빼기. 반복 근무(`seriesId` 있음)면 "이 근무만 / 반복 근무 전체"를 고르고, 전체면 `PATCH .../work-series/{id}` 또는 `DELETE .../work-series/{id}?from=그날`로 처리한다. 근무 칸 표시는 `closing`이면 마감(파란색), 아니면 시작 시각으로 오전/오후를 나누고, 반복 근무엔 "매주"를 붙인다 · 근무표 아래에 반복 근무 규칙 목록(`GET .../owner/work-series`: 요일·시각·참여자·기간·채워 둔 날짜)을 보여주고 "끝내기"(`DELETE .../work-series/{id}`, 오늘부터)를 둔다 |
+| 근무표 | ✅ | `GET .../owner/works/weekly`, `POST .../owner/works`, `PATCH/DELETE .../owner/works/{id}`, `POST/PATCH/DELETE .../owner/work-series` | 주간 보드뷰만. 헤더는 지난주/다음 주와 "근무 넣기". 날짜 법정공휴일은 빨갛게 표시하고, 날짜 아래에 기본 근무 요일 직원을 보여준다. **근무 넣기**: 요일(여러 개) → 시간 → 직원 → 반복(이번 주만 / 매주 반복 + 종료일). 시간대는 고르지 않는다. 매장 운영 시간대(평일 / 주말·공휴일)와 비교해 요청 `timeType`을 정한다(닫는 시각까지 = CLOSE, 여는 시각부터 = OPEN, 12시 이후 = AFTERNOON, 그 밖 = NORMAL). 서버는 CLOSE인지만 봐서 `closing`으로 저장한다(`lib/feat/store/util/storeHours.js`). 매주 반복은 반복 근무 규칙(`work-series`)으로 만든다. 서버가 4주 치를 먼저 만들고 스케줄러가 이어 채운다. 평일/주말 차이로 마감 여부가 갈리는 요일 조합이면 규칙을 나눠 만든다. **근무 상세**: 시간 변경(`PATCH .../works/{id}`의 startTime/endTime, 참여자에게 변경 알림), 참여자 변경, 빼기. 반복 근무(`seriesId` 있음)면 "이 근무만 / 반복 근무 전체"를 고르고, 전체면 `PATCH .../work-series/{id}` 또는 `DELETE .../work-series/{id}?from=그날`로 처리한다. 근무 칸 표시는 `closing`이면 마감(파란색), 아니면 시작 시각으로 오전/오후를 나누고, 반복 근무엔 "매주"를 붙인다 · 근무표 아래에 반복 근무 규칙 목록(`GET .../owner/work-series`: 요일·시각·참여자·기간·채워 둔 날짜)을 보여주고 "끝내기"(`DELETE .../work-series/{id}`, 오늘부터)를 둔다 |
 | 출퇴근 | ✅ | `GET .../owner/dashboard/attendance`, 정정 승인/거절 API, `POST .../owner/work-assignments/{id}/no-show/revive`(신규) | 점주가 대신 출근/퇴근 처리하던 기능은 삭제 — 실제 출퇴근은 본인만 가능(백엔드 제약). 결근(NO_SHOW) 확정 건은 직원이 스스로 정정을 제안할 수 없어(체크인 자체가 막힘) 점주가 출퇴근 화면에서 "결근 복구" 버튼으로 실제 출퇴근 시각을 직접 확정해 넣는다(`ReviveNoShowDrawer`) · 항목의 `isHoliday/holidayName`이 true면 이름 옆에 휴일 태그(`주말` 포함)를 붙인다 |
 | 자동 근무표 초안 | ❌ 삭제 | — | 피드백으로 기능 자체를 뺐다(`ScheduleDraftDrawer`·`scheduleDraft.js` 삭제) |
 
@@ -125,6 +125,6 @@ Task/Notice/HandOver/Alarm/Work/WorkRequest/ManualItem/직원 통계(EmployeeSta
 
 | 항목 | 상태 | 비고 |
 |---|---|---|
-| S3 업로드(presign) | ✅ | `lib/api/s3file.js` |
-| PROTECTED 파일 열람(CDN) | ✅ | Cloudflare Worker(env `CDN_BASE_URL`)에 커스텀 헤더 `token`으로 요청해 blob object URL로 표시. `lib/api/s3file.js`의 `loadProtectedImages` (`KNOWN_GAPS.md` 옛 #4 해소) |
+| S3 업로드(presign) | ✅ | `lib/core/network/s3file.js` |
+| PROTECTED 파일 열람(CDN) | ✅ | Cloudflare Worker(env `CDN_BASE_URL`)에 커스텀 헤더 `token`으로 요청해 blob object URL로 표시. `lib/core/network/s3file.js`의 `loadProtectedImages` (`KNOWN_GAPS.md` 옛 #4 해소) |
 | StoreAccessFilter 통합 | (내부 리팩터링) | `StoreOwnerFilter`를 `StoreAccessFilter`로 통합하고 본인 데이터 조회를 storeId+memberId 대신 ticketId 기반으로 전환한 것은 백엔드 내부 구현 변경일 뿐, URL·요청 파라미터·응답 형태·권한 범위에는 영향 없음 — 프론트 코드 변경 불필요 |
