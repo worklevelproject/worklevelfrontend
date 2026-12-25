@@ -36,7 +36,7 @@
 			<div class="sec">
 				<div class="sec-h"><h3>재료 · 양</h3></div>
 				<div class="rows">
-					{#each r.content.ingredients as ing (ing.name)}
+					{#each r.content.ingredients as ing, i (i)}
 						<div class="row" style="padding:10px 0"><div class="main">{ing.name} · {ing.amount}</div></div>
 					{/each}
 				</div>

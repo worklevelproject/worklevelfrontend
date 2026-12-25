@@ -73,6 +73,9 @@ Usecase / Repository / DTO→Entity 레이어는 일부러 두지 않았다. 지
   - 라우트 파라미터가 바뀔 때 화면을 초기화해야 하면 effect로 되돌리지 말고 route에서 `{#key}`로 새로 만든다
     (`routes/owner/(store)/recipes/[id]`).
   - effect에서 state를 바꾸는 함수를 불러야 하면 반응할 값만 읽고 호출은 `untrack()`으로 감싼다. 본보기: `ProtectedLayout.svelte`
+- **`{#each}`에는 항상 key를 쓴다.** 서버 데이터는 고유 id(`n.id`, `a.workAssignmentId`)를 쓰고, 이름처럼 겹칠 수 있는 값은
+  쓰지 않는다. 추가·삭제되는 입력 행은 `core/util/rowKey.js`의 `nextRowKey()`로 key를 붙이고 저장할 때 뺀다. 순번(`i`)은
+  바뀌지 않는 읽기 전용 목록에만 쓴다. `createPagedList`는 id가 아닌 key를 쓰면 두 번째 인자로 넘긴다.
 - **import**: 다른 폴더는 `$lib/...`, 같은 기능 안에서는 상대 경로도 된다. 확장자까지 적는다.
 - **토큰**: accessToken은 `core/network/token.js`의 메모리에만 둔다(localStorage·sessionStorage 금지). 재발급은
   `client.js`의 `refreshAccessToken()`으로만 한다. 백엔드 호출에 `fetch`를 직접 쓰지 않는다.

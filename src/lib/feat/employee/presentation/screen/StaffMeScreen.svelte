@@ -19,7 +19,7 @@
 	let aliasInput = $state('');
 
 	// 실제 체크인/아웃 시각·근무시간이 담긴 본인 출퇴근 이력(신규 API) - "최근 근무"에 씀.
-	const history = createPagedList((offset) => getMyAttendanceHistory($session.storeId, { offset }));
+	const history = createPagedList((offset) => getMyAttendanceHistory($session.storeId, { offset }), (a) => a.workAssignmentId);
 
 	async function load() {
 		const [p, dl] = await Promise.all([getMyProfile($session.storeId), getDocList($session.ticketId), history.load()]);

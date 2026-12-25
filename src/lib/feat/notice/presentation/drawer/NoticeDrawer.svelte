@@ -7,6 +7,7 @@
 	import { TIME_TYPE } from '$lib/core/util/labels.js';
 	import { onMount } from 'svelte';
 	import { DEFAULT_STORE_HOURS, loadStoreHours, hoursOn, timeTypeFor } from '$lib/feat/store/util/storeHours.js';
+	import { nextRowKey } from '$lib/core/util/rowKey.js';
 	import { todayISO } from '$lib/core/util/date.js';
 
 	/** @type {{notice?: {id:number, title:string, content:string}, onDone?: () => void}} */
@@ -21,7 +22,7 @@
 	let err = $state('');
 
 	function newSlot() {
-		return { date: todayISO(), startTime: '09:00', endTime: '18:00', capacity: 1 };
+		return { key: nextRowKey(), date: todayISO(), startTime: '09:00', endTime: '18:00', capacity: 1 };
 	}
 	// 근무 칸의 시간대도 근무 넣기처럼 운영 시간대(평일/주말)와 비교해 자동으로 정한다
 	let hours = $state(DEFAULT_STORE_HOURS);
@@ -31,8 +32,8 @@
 	function addSlot() {
 		slots = [...slots, newSlot()];
 	}
-	function removeSlot(i) {
-		slots = slots.filter((_, idx) => idx !== i);
+	function removeSlot(key) {
+		slots = slots.filter((s) => s.key !== key);
 	}
 
 	async function submit() {
@@ -86,7 +87,7 @@
 		{#if !notice && type === 'WORK_PROPOSAL'}
 			<div class="f">
 				<label>근무 칸 (먼저 지원한 직원이 바로 배정돼요)</label>
-				{#each slots as s, i (i)}
+				{#each slots as s (s.key)}
 					<div class="inline" style="margin-bottom:8px;flex-wrap:wrap">
 						<input style="width:110px" bind:value={s.date} aria-label="날짜" />
 						<input style="width:64px" bind:value={s.startTime} aria-label="시작" />
@@ -94,7 +95,7 @@
 						<span class="tiny muted">{TIME_TYPE[slotType(s)]}</span>
 						<input style="width:56px" type="number" min="1" bind:value={s.capacity} aria-label="인원" />
 						<span class="tiny muted">명</span>
-						<button class="btn d sm" onclick={() => removeSlot(i)}>빼기</button>
+						<button class="btn d sm" onclick={() => removeSlot(s.key)}>빼기</button>
 					</div>
 				{/each}
 				<button class="btn s sm" onclick={addSlot}>+ 근무 칸 추가</button>

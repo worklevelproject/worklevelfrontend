@@ -8,10 +8,15 @@
  *   const notices = createPagedList((offset) => getNotices($session.storeId, offset));
  *   onMount(() => notices.load());
  *   ...
- *   {#each notices.items as n}...{/each}
+ *   {#each notices.items as n (n.id)}...{/each}
  *   {#if notices.hasNext}<button onclick={notices.loadMore}>더보기</button>{/if}
+ *
+ * offset 방식이라 보는 사이 새 항목이 생기면 다음 페이지에 이미 받은 항목이 또 올 수 있다. keyOf로 같은
+ * 항목을 걸러내므로, 화면의 `{#each}` key와 같은 값을 넘긴다(기본은 id).
+ * @param {(offset: number) => Promise<any>} fetchPage
+ * @param {(item: any) => string | number} [keyOf]
  */
-export function createPagedList(fetchPage) {
+export function createPagedList(fetchPage, keyOf = (item) => item.id) {
 	let items = $state([]);
 	let hasNext = $state(false);
 	let loading = $state(false);
@@ -36,7 +41,8 @@ export function createPagedList(fetchPage) {
 		loading = true;
 		try {
 			const page = await fetchPage(offset);
-			items = [...items, ...page.content];
+			const have = new Set(items.map(keyOf));
+			items = [...items, ...page.content.filter((item) => !have.has(keyOf(item)))];
 			hasNext = page.hasNext;
 			offset += page.content.length;
 		} finally {

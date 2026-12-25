@@ -6,6 +6,7 @@
 	import { uploadFile, retryAfterUpload } from '$lib/core/network/s3file.js';
 	import ProtectedThumb from '$lib/feat/global/ProtectedThumb.svelte';
 	import { confirmBox } from '$lib/core/state/confirm.js';
+	import { nextRowKey } from '$lib/core/util/rowKey.js';
 	import { showToast } from '$lib/core/state/toast.js';
 
 	// 라우트가 id마다 화면을 새로 만든다({#key}) - 그래서 화면이 살아 있는 동안 id는 바뀌지 않는다.
@@ -16,8 +17,8 @@
 	let nameKo = $state('');
 	let nameEn = $state('');
 	let precautions = $state('');
-	let ingredients = $state([{ name: '', amount: '' }]);
-	let steps = $state(['']);
+	let ingredients = $state([newIngredient()]);
+	let steps = $state([newStep()]);
 	let loading = $state(untrack(() => !isNew));
 	/** 등록된 레시피는 보기 화면이 기본이고 "수정"을 눌렀을 때만 입력 폼을 보여준다 */
 	let editing = $state(untrack(() => isNew));
@@ -33,14 +34,22 @@
 	let thumbnailFile = $state(/** @type {File | null} */ (null));
 	let thumbnailPreviewUrl = $state('');
 
+	/** 입력 행. key는 {#each}에서 행을 구분하는 용도라 저장할 때는 뺀다 */
+	function newIngredient(name = '', amount = '') {
+		return { key: nextRowKey(), name, amount };
+	}
+	function newStep(text = '') {
+		return { key: nextRowKey(), text };
+	}
+
 	/** 입력 폼을 저장된 값으로 채운다(수정 취소 시에도 씀) */
 	function fillForm() {
 		const c = item.content;
 		nameKo = c.nameKo;
 		nameEn = c.nameEn;
 		precautions = c.precautions;
-		ingredients = c.ingredients?.length ? c.ingredients.map((i) => ({ ...i })) : [{ name: '', amount: '' }];
-		steps = c.steps?.length ? [...c.steps] : [''];
+		ingredients = c.ingredients?.length ? c.ingredients.map((i) => newIngredient(i.name, i.amount)) : [newIngredient()];
+		steps = c.steps?.length ? c.steps.map((s) => newStep(s)) : [newStep()];
 		updatedAt = item.updatedAt;
 		thumbnailS3FileId = item.thumbnailS3FileId ?? null;
 		clearPickedThumbnail();
@@ -85,22 +94,22 @@
 	}
 
 	function addIngredient() {
-		ingredients = [...ingredients, { name: '', amount: '' }];
+		ingredients = [...ingredients, newIngredient()];
 	}
-	function removeIngredient(i) {
-		ingredients = ingredients.filter((_, idx) => idx !== i);
+	function removeIngredient(key) {
+		ingredients = ingredients.filter((ing) => ing.key !== key);
 	}
 	function addStep() {
-		steps = [...steps, ''];
+		steps = [...steps, newStep()];
 	}
-	function removeStep(i) {
-		steps = steps.filter((_, idx) => idx !== i);
+	function removeStep(key) {
+		steps = steps.filter((st) => st.key !== key);
 	}
 
 	async function save() {
 		if (!nameKo.trim()) return (err = '메뉴 이름을 적어 주세요');
-		const cleanIng = ingredients.filter((i) => i.name.trim() && i.amount.trim());
-		const cleanSteps = steps.map((s) => s.trim()).filter(Boolean);
+		const cleanIng = ingredients.filter((i) => i.name.trim() && i.amount.trim()).map(({ name, amount }) => ({ name, amount }));
+		const cleanSteps = steps.map((s) => s.text.trim()).filter(Boolean);
 		if (!cleanIng.length) return (err = '재료를 한 개 이상 적어 주세요');
 		if (!cleanSteps.length) return (err = '순서를 한 개 이상 적어 주세요');
 		saving = true;
@@ -219,21 +228,21 @@
 		<div>
 			<div class="f">
 				<label>재료 · 양</label>
-				{#each ingredients as ing, i (i)}
+				{#each ingredients as ing (ing.key)}
 					<div class="inline" style="margin-bottom:6px">
 						<input bind:value={ing.name} placeholder="재료명" />
 						<input bind:value={ing.amount} placeholder="양" style="max-width:120px" />
-						<button class="btn s sm" onclick={() => removeIngredient(i)}>빼기</button>
+						<button class="btn s sm" onclick={() => removeIngredient(ing.key)}>빼기</button>
 					</div>
 				{/each}
 				<button class="btn o sm" onclick={addIngredient}>+ 재료 추가</button>
 			</div>
 			<div class="f">
 				<label>만드는 순서</label>
-				{#each steps as _, i (i)}
+				{#each steps as st, i (st.key)}
 					<div class="inline" style="margin-bottom:6px">
-						<input bind:value={steps[i]} placeholder={`순서 ${i + 1}`} />
-						<button class="btn s sm" onclick={() => removeStep(i)}>빼기</button>
+						<input bind:value={st.text} placeholder={`순서 ${i + 1}`} />
+						<button class="btn s sm" onclick={() => removeStep(st.key)}>빼기</button>
 					</div>
 				{/each}
 				<button class="btn o sm" onclick={addStep}>+ 순서 추가</button>

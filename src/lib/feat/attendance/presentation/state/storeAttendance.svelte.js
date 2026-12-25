@@ -11,7 +11,10 @@ import { getAttendanceCorrections, confirmAttendanceCorrection, rejectAttendance
 export function createStoreAttendance() {
 	const today = todayISO();
 	let items = $state(/** @type {any[]} */ ([]));
-	const corrections = createPagedList((offset) => getAttendanceCorrections(get(session).storeId, offset));
+	const corrections = createPagedList(
+		(offset) => getAttendanceCorrections(get(session).storeId, offset),
+		(c) => c.workAssignmentId
+	);
 	const status = createAsyncState(async () => {
 		const [att] = await Promise.all([getAttendance(get(session).storeId, today), corrections.load()]);
 		items = att;
