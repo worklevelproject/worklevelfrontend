@@ -80,6 +80,8 @@ Usecase / Repository / DTO→Entity 레이어는 일부러 두지 않았다. 지
 - **토큰**: accessToken은 `core/network/token.js`의 메모리에만 둔다(localStorage·sessionStorage 금지). 재발급은
   `client.js`의 `refreshAccessToken()`으로만 한다. 백엔드 호출에 `fetch`를 직접 쓰지 않는다.
 - **환경 변수**를 추가하면 `vite.config.js`의 `envPrefix`에도 넣는다.
+- **CSP**: `csp.config.js`에 있고 `CSP_ENABLED=true`로 빌드할 때만 켜진다. 새 외부 주소(API, 이미지, 스크립트)를 쓰면
+  여기에도 추가한다. `{@html}`과 인라인 `<script>`는 쓰지 않는다.
 - `core/firebase/config.js`와 `static/firebase-messaging-sw.js`의 Firebase 값은 같아야 한다.
 - 메뉴와 URL: 점주 화면은 `(work)`, `(people)`, `(store)` 라우트 그룹으로 탭을 묶는다. 그룹 이름은 URL에 안 나온다.
 - API 연동이 바뀌면 `docs/API_MAPPING.md`도 고친다.
