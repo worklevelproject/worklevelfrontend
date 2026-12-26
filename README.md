@@ -39,17 +39,17 @@ npm run dev
 
 ## 폴더 구조
 
+기능(feature) 단위로 나눈다. 레이어 규칙과 새 화면 추가 순서는 `CLAUDE.md`에 정리돼 있다.
+
 ```
 src/
   app.css                  프로토타입 web4-head.html의 CSS를 그대로 옮긴 전역 스타일
   lib/
-    api/                   도메인별 fetch 래퍼 (client.js가 토큰 갱신·에러 처리 공통 담당)
-    stores/                전역 상태 (session, toast, drawer, confirm, notifications, mock)
-    components/            공용 UI (Shell/Sidebar/Topbar, DrawerHost, Icon, HexChart ...)
-    components/drawers/    프로토타입의 openSheet() 각각에 대응하는 드로어 컴포넌트
-    mock/                  백엔드에 아직 없는 도메인의 초기 목업 데이터(seed.js)
-    utils/                 날짜/포맷/급여계산/라벨 매핑 등 순수 함수
-  routes/
+    core/                  공통 인프라 (network, firebase, state, util, mock)
+    feat/global/           공용 UI (DrawerHost, Icon, Toast ...)
+    feat/shell/            로그인 후의 틀 (Sidebar, Topbar ...)
+    feat/<기능>/           data(API) + presentation(state, screen, widget, drawer)
+  routes/                  경로 → 화면 연결만
     login, onboarding, auth/callback   인증·매장 연결 흐름
     owner/**                           점주 화면 (jobRole === 'OWNER')
     staff/**                           직원 화면 (그 외)

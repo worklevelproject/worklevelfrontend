@@ -1,5 +1,5 @@
 <script>
-	import ProtectedLayout from '$lib/components/ProtectedLayout.svelte';
+	import ProtectedLayout from '$lib/feat/shell/presentation/widget/ProtectedLayout.svelte';
 	let { children } = $props();
 </script>
 

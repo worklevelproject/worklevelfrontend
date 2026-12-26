@@ -1,5 +1,5 @@
 <script>
-	import GroupTabs from '$lib/components/GroupTabs.svelte';
+	import GroupTabs from '$lib/feat/global/GroupTabs.svelte';
 
 	let { children } = $props();
 

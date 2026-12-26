@@ -3,7 +3,7 @@
 //
 // 서비스워커는 .env를 읽을 수 없어서(빌드 시 치환되는 import.meta.env가 여기선 동작하지 않음)
 // 아래 firebaseConfig를 직접 채워 둔다 — 이 값들은 서버 시크릿이 아니라 공개돼도 안전한 값
-// (Firebase 콘솔 웹 앱 설정)이라 하드코딩해도 문제없다. src/lib/firebase/config.js와 같은 값이어야 한다.
+// (Firebase 콘솔 웹 앱 설정)이라 하드코딩해도 문제없다. src/lib/core/firebase/config.js와 같은 값이어야 한다.
 importScripts('https://www.gstatic.com/firebasejs/12.19.0/firebase-app-compat.js');
 importScripts('https://www.gstatic.com/firebasejs/12.19.0/firebase-messaging-compat.js');
 
